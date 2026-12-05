@@ -1,4 +1,5 @@
 {
+  "settings_version": 2,
   "wake_words": [
     "يوبي",
     "يو بي",
@@ -181,7 +182,7 @@
     "wake_model": "models/ya_yobi.onnx",
     "wake_threshold": 0.5,
     "wake_patience": 1,
-    "wake_verify_whisper": false,
+    "wake_verify_whisper": true,
     "wake_debug": true,
     "barge_in": "auto",
     "stt_engine": "auto",

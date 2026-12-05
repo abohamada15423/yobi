@@ -37,6 +37,20 @@ def newer(tag, current=VERSION):
     return bool(a and b and a > b)
 
 
+def upgrade_settings(cfg):
+    """An update keeps config.json, so a new default never reaches a Yobi that already has one: change
+    what must change once, mark it with "settings_version" (a later choice of the user's stays).
+    True when cfg changed and should be saved."""
+    if cfg.get("settings_version", 1) >= 2:
+        return False
+    hearing = cfg.setdefault("hearing", {})
+    hearing["wake_verify_whisper"] = True          # 1.0.5: Whisper checks each wake, stops most false wakes
+    if hearing.get("wake_threshold") == 0.35:      # the old wake model's; the retrained one is tuned for 0.5
+        hearing["wake_threshold"] = 0.5
+    cfg["settings_version"] = 2
+    return True
+
+
 def install_dir(app=HERE):
     """The install folder (it holds runtime\\ and app\\), or None when Yobi runs from source."""
     root = os.path.dirname(app)

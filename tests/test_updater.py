@@ -159,5 +159,26 @@ class TestWatch(unittest.TestCase):
             latest.assert_not_called()
 
 
+class UpgradeSettings(unittest.TestCase):
+    def test_old_config_gets_the_wake_check_once(self):
+        cfg = {"hearing": {"wake_verify_whisper": False, "wake_threshold": 0.35}}
+        self.assertTrue(up.upgrade_settings(cfg))
+        self.assertEqual(cfg["hearing"], {"wake_verify_whisper": True, "wake_threshold": 0.5})
+        cfg["hearing"]["wake_verify_whisper"] = False          # turned off by hand later: stays off
+        self.assertFalse(up.upgrade_settings(cfg))
+        self.assertFalse(cfg["hearing"]["wake_verify_whisper"])
+
+    def test_own_threshold_stays(self):
+        cfg = {"hearing": {"wake_threshold": 0.6}}
+        self.assertTrue(up.upgrade_settings(cfg))
+        self.assertEqual(cfg["hearing"]["wake_threshold"], 0.6)
+
+    def test_new_install_is_already_there(self):
+        with open(os.path.join(up.HERE, "config.example.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+        self.assertFalse(up.upgrade_settings(cfg))
+        self.assertTrue(cfg["hearing"]["wake_verify_whisper"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

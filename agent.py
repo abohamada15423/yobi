@@ -799,6 +799,14 @@ if not os.path.exists(CONFIG_PATH):           # a new PC: start from the shared 
     shutil.copyfile(os.path.join(os.path.dirname(CONFIG_PATH), "config.example.json"), CONFIG_PATH)
 with open(CONFIG_PATH, "r", encoding="utf-8") as f:
     CONFIG = json.load(f)
+import updater  # noqa: E402
+if updater.upgrade_settings(CONFIG):
+    try:                                       # through a temp file: a failed write must not cut config.json short
+        with open(CONFIG_PATH + ".tmp", "w", encoding="utf-8") as f:
+            json.dump(CONFIG, f, ensure_ascii=False, indent=2)
+        os.replace(CONFIG_PATH + ".tmp", CONFIG_PATH)
+    except OSError as e:
+        print_ar(f"⚠️ مش قادر أحفظ الإعدادات الجديدة: {e}")
 
 LEARNED_COMMANDS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "learned_commands.json")
 

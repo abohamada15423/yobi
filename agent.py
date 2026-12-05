@@ -893,13 +893,13 @@ wake_model = _LazyWhisper()
 _STT = None
 
 
-def transcribe_local(audio, lang, model, initial_prompt=None):
+def transcribe_local(audio, lang, model, initial_prompt=None, vad=True):
     if _audio_is_silent(audio):
         return ""
     wav_bytes = audio.get_wav_data()
     with io.BytesIO(wav_bytes) as wav_io:
         segments, _ = model.transcribe(
-            wav_io, language=lang, beam_size=1, vad_filter=True,
+            wav_io, language=lang, beam_size=1, vad_filter=vad,
             initial_prompt=initial_prompt,
         )
         text = "".join(segment.text for segment in segments)
@@ -1283,8 +1283,10 @@ def voice_loop(island, agent, known_targets, listening_enabled):
         # the hearing model, no prompt: a «يا يوبي» prompt makes Whisper write it for any noise, and
         # stock small misses most real calls. With the model trained on noise (v2, now models/yobi-whisper) this
         # stopped 14 of 15 phrases and 7 of 7 room noises that fooled ya_yobi.onnx, for 5 of 148 calls.
+        # No VAD: it cut short, quiet calls out whole (2026-12-05, CPU: 142 of 151 real calls passed with it,
+        # 149 without, the same 5 of 7 near-misses and room noises stopped).
         model = _STT._get_local() if _STT is not None else wake_model
-        return _has_wake(transcribe_local(audio, "ar", model))
+        return _has_wake(transcribe_local(audio, "ar", model, vad=False))
 
     recognizer = VADRecognizer(
         aggressiveness=CONFIG.get("vad_aggressiveness", 2),
